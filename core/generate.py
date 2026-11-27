@@ -1,7 +1,7 @@
 # core/generate.py
 import os
 import re
-from typing import Any, Dict, List
+from typing import Any
 
 from openai import AzureOpenAI
 
@@ -27,13 +27,13 @@ def _aoai_client() -> AzureOpenAI:
     )
 
 
-def _format_context(hits: List[Dict[str, Any]], max_chars: int = 12000) -> str:
+def _format_context(hits: list[dict[str, Any]], max_chars: int = 12000) -> str:
     """
     Each chunk becomes:
     [source|page]
     content
     """
-    parts: List[str] = []
+    parts: list[str] = []
     used = 0
 
     for h in hits:
@@ -55,8 +55,8 @@ def _format_context(hits: List[Dict[str, Any]], max_chars: int = 12000) -> str:
     return "\n".join(parts).strip()
 
 
-def _allowed_keys(hits: List[Dict[str, Any]]) -> List[str]:
-    keys: List[str] = []
+def _allowed_keys(hits: list[dict[str, Any]]) -> list[str]:
+    keys: list[str] = []
     for h in hits:
         src = (h.get("source_basename") or h.get("source") or "").strip()
         page = h.get("page")
@@ -65,7 +65,7 @@ def _allowed_keys(hits: List[Dict[str, Any]]) -> List[str]:
     return sorted(set(keys))
 
 
-def _split_lines(text: str) -> List[str]:
+def _split_lines(text: str) -> list[str]:
     """
     We enforce ONE sentence per line.
     Each line must end with exactly one citation.
@@ -73,7 +73,7 @@ def _split_lines(text: str) -> List[str]:
     return [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
 
 
-def answer_question(query: str, k: int = 5) -> Dict[str, Any]:
+def answer_question(query: str, k: int = 5) -> dict[str, Any]:
     refusal = "I don't have enough evidence in the retrieved documents to answer this."
 
     query = (query or "").strip()
@@ -141,7 +141,7 @@ def answer_question(query: str, k: int = 5) -> Dict[str, Any]:
     if not lines:
         return {"answer": refusal, "citations": [], "k": k, "error": "no_output_lines"}
 
-    used_citations: List[str] = []
+    used_citations: list[str] = []
 
     for line in lines:
         matches = list(_ANY_BRACKET_RE.finditer(line))

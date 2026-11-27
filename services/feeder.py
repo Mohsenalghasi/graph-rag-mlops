@@ -1,7 +1,8 @@
 from __future__ import annotations
-from pathlib import Path
-import shutil
+
 import hashlib
+import shutil
+from pathlib import Path
 
 
 class Feeder:

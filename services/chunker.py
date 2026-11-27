@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import re
+
 
 class Chunker:
     def __init__(self, chunk_size_tokens: int = 350, overlap_tokens: int = 50):

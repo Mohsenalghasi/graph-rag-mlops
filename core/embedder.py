@@ -1,7 +1,6 @@
 # core/embedder.py
 import os
 from functools import lru_cache
-from typing import List
 
 from dotenv import load_dotenv
 from openai import AzureOpenAI
@@ -30,7 +29,7 @@ def _get_client() -> AzureOpenAI:
 
 
 @lru_cache(maxsize=2048)
-def embed_query(text: str) -> List[float]:
+def embed_query(text: str) -> list[float]:
     """
     Azure OpenAI embeddings: text -> vector
     """

@@ -1,20 +1,21 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
-import hashlib
-from pathlib import Path
-from typing import List, Dict, Any, Generator
+from collections.abc import Generator
 from itertools import islice
+from pathlib import Path
+from typing import Any
 
 import requests
 from dotenv import load_dotenv
 from tenacity import (
+    RetryCallState,
     retry,
+    retry_if_exception,
     stop_after_attempt,
     wait_exponential,
-    retry_if_exception,
-    RetryCallState,
 )
 
 # ---------------------------------------------------------------------
@@ -71,7 +72,7 @@ def before_sleep(retry_state: RetryCallState):
     retry=retry_if_exception(should_retry),
     before_sleep=before_sleep,
 )
-def embed_texts(texts: List[str]) -> List[List[float]]:
+def embed_texts(texts: list[str]) -> list[list[float]]:
     url = f"{AOAI_ENDPOINT}/openai/v1/embeddings?api-version={AOAI_VERSION}"
     payload = {"model": EMBED_DEPLOYMENT, "input": texts}
 
@@ -107,7 +108,7 @@ def embed_texts(texts: List[str]) -> List[List[float]]:
     retry=retry_if_exception(should_retry),
     before_sleep=before_sleep,
 )
-def upsert_docs(docs: List[Dict[str, Any]]) -> None:
+def upsert_docs(docs: list[dict[str, Any]]) -> None:
     url = (
         f"{SEARCH_ENDPOINT}/indexes/{INDEX_NAME}/docs/index"
         f"?api-version=2024-07-01"
@@ -139,7 +140,7 @@ def upsert_docs(docs: List[Dict[str, Any]]) -> None:
 # ---------------------------------------------------------------------
 def batch_jsonl(
     file_path: Path, batch_size: int
-) -> Generator[List[Dict[str, Any]], None, None]:
+) -> Generator[list[dict[str, Any]], None, None]:
     with file_path.open("r", encoding="utf-8") as f:
         it = (json.loads(line) for line in f if line.strip())
         while True:
@@ -168,9 +169,9 @@ def main():
                 texts = [x.get("content", "") for x in batch]
                 vectors = embed_texts(texts)
 
-                docs: List[Dict[str, Any]] = []
+                docs: list[dict[str, Any]] = []
 
-                for item, vec in zip(batch, vectors):
+                for item, vec in zip(batch, vectors, strict=True):
                     raw_id = str(item["id"])
                     safe_id = safe_key(raw_id)
 

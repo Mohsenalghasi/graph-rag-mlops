@@ -1,11 +1,11 @@
 # core/search.py
 import os
-from typing import Any, Dict, List
+from typing import Any
 
 import requests
 
 
-def search_top_k(query_vector: List[float], k: int = 5) -> List[Dict[str, Any]]:
+def search_top_k(query_vector: list[float], k: int = 5) -> list[dict[str, Any]]:
     """
     Pure vector search in Azure AI Search.
     Returns list of docs with fields: source_basename, page, content, chunk_id.

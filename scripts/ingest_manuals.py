@@ -5,22 +5,22 @@ import json
 import shutil
 import traceback
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from services.storage import StorageService
-from services.extractor import PDFExtractor
-from services.cleaner import TextCleaner
 from services.chunker import Chunker
+from services.cleaner import TextCleaner
+from services.extractor import PDFExtractor
+from services.storage import StorageService
 
 
 # -----------------------------
 # Utilities
 # -----------------------------
 def iso_utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def mb(nbytes: int) -> float:
@@ -123,7 +123,7 @@ class IngestionPipeline:
     def _archive_pdf(self, pdf: Path) -> None:
         dest = self.archive_dir / pdf.name
         if dest.exists():
-            ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
             dest = self.archive_dir / f"{pdf.stem}.{ts}{pdf.suffix}"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(pdf), str(dest))

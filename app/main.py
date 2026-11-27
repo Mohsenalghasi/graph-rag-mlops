@@ -1,4 +1,6 @@
+import logging
 import os
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -6,11 +8,12 @@ from app.logging_conf import configure_logging
 from core.generate import answer_question
 
 configure_logging()
+log = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Graph-RAG MLOps",
     version="1.0.0",
-    description="Production-grade retrieval-first RAG API with evaluation gating",
+    description="Retrieval-first RAG API with citation checks and retrieval evaluation",
 )
 
 
@@ -54,8 +57,8 @@ def ask(req: AskRequest) -> AskResponse:
             error=result.get("error"),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except RuntimeError as e:
-        raise HTTPException(status_code=500, detail=str(e))
-    except Exception:
-        raise HTTPException(status_code=500, detail="Internal error while processing the request")
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Exception as e:
+        # Azure errors can include request details, keep them in the logs only.
+        log.exception("ask failed")
+        raise HTTPException(status_code=500, detail="Internal error while processing the request") from e

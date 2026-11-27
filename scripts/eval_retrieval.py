@@ -6,7 +6,7 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Optional
+from typing import Any
 
 import requests
 from dotenv import load_dotenv
@@ -38,7 +38,7 @@ class EvalConfig:
 # -----------------------------
 # Small helpers
 # -----------------------------
-def _env(name: str, default: Optional[str] = None) -> str:
+def _env(name: str, default: str | None = None) -> str:
     v = os.getenv(name, default)
     if v is None or str(v).strip() == "":
         raise RuntimeError(f"Missing env var: {name}")
@@ -87,9 +87,9 @@ def hit_to_truth_key(hit: dict, page_offset: int = 0) -> str:
     return f"{src}|{page_i}"
 
 
-def dedupe_preserve_order(items: List[str]) -> List[str]:
+def dedupe_preserve_order(items: list[str]) -> list[str]:
     seen = set()
-    out: List[str] = []
+    out: list[str] = []
     for x in items:
         if x in seen:
             continue
@@ -107,7 +107,7 @@ _SESSION = requests.Session()
 # -----------------------------
 # Azure OpenAI embeddings (endpoint version that WORKED for you)
 # -----------------------------
-def embed_query(query: str, timeout_sec: int) -> List[float]:
+def embed_query(query: str, timeout_sec: int) -> list[float]:
     """
     POST {AZURE_OPENAI_ENDPOINT}/openai/v1/embeddings?api-version=preview
     headers: api-key
@@ -143,7 +143,7 @@ def embed_query(query: str, timeout_sec: int) -> List[float]:
 # -----------------------------
 # Azure AI Search vector query
 # -----------------------------
-def search_vector(query_vec: List[float], top_k: int, timeout_sec: int) -> List[Dict[str, Any]]:
+def search_vector(query_vec: list[float], top_k: int, timeout_sec: int) -> list[dict[str, Any]]:
     """
     Vector search:
     {AZURE_SEARCH_ENDPOINT}/indexes/{AZURE_SEARCH_INDEX_NAME}/docs/search?api-version=2024-07-01
@@ -188,13 +188,13 @@ def search_vector(query_vec: List[float], top_k: int, timeout_sec: int) -> List[
 # -----------------------------
 # Eval file IO
 # -----------------------------
-def load_eval_rows(eval_path: Path) -> List[Dict[str, Any]]:
+def load_eval_rows(eval_path: Path) -> list[dict[str, Any]]:
     if not eval_path.exists():
         raise FileNotFoundError(
             f"Missing eval file: {eval_path}. Create it first at data/eval/queries.jsonl"
         )
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for line in eval_path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
@@ -210,7 +210,7 @@ def load_eval_rows(eval_path: Path) -> List[Dict[str, Any]]:
 # -----------------------------
 # MLflow (optional, never crash)
 # -----------------------------
-def try_log_mlflow(metrics: Dict[str, float], params: Dict[str, Any], artifacts: List[Path], run_name: str) -> None:
+def try_log_mlflow(metrics: dict[str, float], params: dict[str, Any], artifacts: list[Path], run_name: str) -> None:
     try:
         import mlflow  # type: ignore
     except Exception:
@@ -253,7 +253,7 @@ def try_log_mlflow(metrics: Dict[str, float], params: Dict[str, Any], artifacts:
 # -----------------------------
 # Metrics
 # -----------------------------
-def compute_metrics(hit_keys: List[str], truth_keys: List[str]) -> Dict[str, float]:
+def compute_metrics(hit_keys: list[str], truth_keys: list[str]) -> dict[str, float]:
     """
     Computes:
       - hit@k: 1 if any relevant retrieved else 0
@@ -310,7 +310,7 @@ def main() -> None:
 
     rows = load_eval_rows(cfg.eval_file)
 
-    details: List[Dict[str, Any]] = []
+    details: list[dict[str, Any]] = []
 
     hit_sum = 0.0
     recall_sum = 0.0
