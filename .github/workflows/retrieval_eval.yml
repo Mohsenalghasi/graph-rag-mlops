@@ -1,10 +1,9 @@
 name: retrieval-eval
 
+# Needs a live Azure index and keys, so it runs on demand only.
+# Actions tab -> retrieval-eval -> Run workflow.
 on:
-  push:
-    branches: [ "master", "main" ]
   workflow_dispatch:
-  
 
 jobs:
   eval:
@@ -36,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install ".[tracking]"
 
       - name: Run retrieval evaluation
         run: |
